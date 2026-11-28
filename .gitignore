@@ -8,6 +8,9 @@ dist/
 .env.*
 *.log
 *.zip
+launcher/*.exe
+launcher/*.lnk
+launcher/.test-*/
 *.sqlite*
 *.db
 *.db-*

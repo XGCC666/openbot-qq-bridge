@@ -3,50 +3,154 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>QQ 桥接管理</title>
+  <title>IM 管理中心</title>
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" type="module"></script>
 </head>
 <body>
+  <header class="app-bar">
+    <div class="app-bar-inner">
+      <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 3v-3H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/><path d="M7 9h10M7 13h6" stroke-linecap="round"/></svg></span>
+      <h1>IM 管理中心</h1>
+      <span class="local-label">本机管理</span>
+    </div>
+  </header>
   <main>
-    <header>
-      <div>
-        <p class="eyebrow">仅本机 · 独立管理页</p>
-        <h1>QQ 桥接管理</h1>
+    <div class="platform-layout">
+      <div class="platform-sidebar">
+        <p class="sidebar-title" id="platform-label">消息平台</p>
+        <div class="platform-tabs" role="tablist" aria-labelledby="platform-label" aria-orientation="vertical">
+          <button id="tab-qq" type="button" role="tab" aria-selected="true" aria-controls="panel-qq">
+            <span class="tile tile-qq" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path fill="currentColor" d="M12 3c3.5 0 5.3 3.1 5.5 6.8l2.2 5c.4 1-.5 1.8-1.3 1.3l-1-.6c-.3 1.1-.6 2-1.3 2.7 1.4.4 2 1 1.7 1.6-.4.8-3.8.7-5.8.4-2 .3-5.4.4-5.8-.4-.3-.6.3-1.2 1.7-1.6-.7-.7-1-1.6-1.3-2.7l-1 .6c-.8.5-1.7-.3-1.3-1.3l2.2-5C6.7 6.1 8.5 3 12 3Z"/><ellipse cx="12" cy="13.5" rx="3.6" ry="4" fill="#2764bb"/><circle cx="10.3" cy="8" r=".8" fill="#2764bb"/><circle cx="13.7" cy="8" r=".8" fill="#2764bb"/></svg></span>
+            <span>QQ</span>
+          </button>
+          <button id="tab-telegram" type="button" role="tab" aria-selected="false" aria-controls="panel-telegram" tabindex="-1">
+            <span class="tile tile-telegram" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M20.1 4.5 3.8 10.8c-1.1.4-1.1 1.1-.2 1.4l4.2 1.3 9.8-6.2c.5-.3.9-.1.5.2l-8 7.2-.3 4.2c.6 0 .8-.2 1-.5l2-1.9 4.3 3.2c.8.5 1.4.3 1.6-.7l2.7-13.2c.3-1.1-.5-1.6-1.3-1.3Z"/></svg></span>
+            <span>Telegram</span>
+          </button>
+          <button id="tab-discord" type="button" role="tab" aria-selected="false" aria-controls="panel-discord" tabindex="-1">
+            <span class="tile tile-discord" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 6.5 9.6 6l.7 1.4c1.1-.2 2.3-.2 3.4 0l.7-1.4 2.6.5c2.6 2.7 3.9 6 3.8 9.6-1.3.9-2.7 1.5-4.2 1.9l-.9-1.5 1.3-.6a10.6 10.6 0 0 1-10 0l1.3.6-.9 1.5a13 13 0 0 1-4.2-1.9C3.1 12.5 4.4 9.2 7 6.5Z"/><ellipse cx="9" cy="12.5" rx="1.2" ry="1.4" fill="#5354b9"/><ellipse cx="15" cy="12.5" rx="1.2" ry="1.4" fill="#5354b9"/></svg></span>
+            <span>Discord</span>
+          </button>
+          <button id="tab-slack" type="button" role="tab" aria-selected="false" aria-controls="panel-slack" tabindex="-1">
+            <span class="tile tile-slack" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M4 9h6M10 5h.01" stroke="#72def6"/><path d="M15 4v6M19 10h.01" stroke="#6de9b6"/><path d="M20 15h-6M14 19h.01" stroke="#ffd477"/><path d="M9 20v-6M5 14h.01" stroke="#ff8cae"/></svg></span>
+            <span>Slack</span>
+          </button>
+          <button id="tab-whatsapp" type="button" role="tab" aria-selected="false" aria-controls="panel-whatsapp" tabindex="-1">
+            <span class="tile tile-whatsapp" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20l1-4a8 8 0 1 1 3 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 8.2c-.9.1-1.3 1.2-1 2 .7 2.4 2.7 4.5 5 5.4.9.4 2.3 0 2.6-.9l.2-.7-2.5-1.3-.8 1a7 7 0 0 1-2.6-2.5l.6-.8-1-2.2Z" fill="currentColor"/></svg></span>
+            <span>WhatsApp</span>
+          </button>
+        </div>
       </div>
-      <button id="refresh" type="button" disabled>刷新</button>
-    </header>
-    <p class="intro">使用官方 OpenBot 的 Local scripts 接入已有 Agent。QQ 消息走本机脚本交付，不能选择或同步当前打开的普通会话。请选专用 Agent；有工具权限的 Agent 仍使用原有权限。</p>
-    <p id="session" role="status">正在验证打开链接…</p>
-    <p id="notice" role="status" hidden></p>
-    <p id="error" role="alert" hidden></p>
 
-    <div id="workspace" hidden>
-      <section class="card setup" aria-labelledby="add-title">
-        <h2 id="add-title">绑定新机器人</h2>
-        <p>请在官方 OpenBot 启动后打开设置里的 Local scripts（本机脚本），并允许目标 Agent 接收本机脚本消息。每只 Bot 绑定一个 Agent，初始为停用。</p>
-        <p id="agent-state" role="status"></p>
-        <form id="bind" autocomplete="off">
-          <fieldset id="bind-fields" disabled>
-            <label>AppID<input id="app-id" name="appId" inputmode="numeric" pattern="[0-9]{1,32}" maxlength="32" required></label>
-            <label>已有 Agent<select id="agents" name="agentId" required></select></label>
-            <label id="vault-choice" class="check" hidden><input id="vault" type="checkbox">引用已配置的专用密钥目录</label>
-            <label id="secret-field">AppSecret<input id="secret" name="appSecret" type="password" autocomplete="new-password" spellcheck="false" maxlength="256" required></label>
-            <button class="primary" type="submit">绑定</button>
-          </fieldset>
-        </form>
-      </section>
+      <div class="platform-content">
+        <div id="panel-qq" role="tabpanel" aria-labelledby="tab-qq" tabindex="0">
+          <header class="panel-header">
+            <div>
+              <p class="scope">本页管理</p>
+              <h2>QQ 机器人</h2>
+              <p class="intro">管理机器人绑定、实时连接和发送者权限。</p>
+            </div>
+            <button id="refresh" class="quiet" type="button" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10a8 8 0 0 0-14-3L4 9m0 0V4m0 5h5m-5 5a8 8 0 0 0 14 3l2-2m0 0v5m0-5h-5"/></svg>刷新</button>
+          </header>
+          <p id="session" class="feedback" role="status">正在验证打开链接…</p>
+          <p id="notice" class="feedback" role="status" hidden></p>
+          <p id="error" class="feedback" role="alert" hidden></p>
 
-      <section aria-labelledby="bots-title">
-        <h2 id="bots-title">机器人与发送者授权</h2>
-        <p>先启用 Bot，再让用户私聊或在群里 @ 它。管理页只显示最近发现的标识，不保存未授权消息正文；批准后请发送一条新消息。每只 Bot 只允许一个会话；群里按发送者分别授权。</p>
-        <p id="empty">暂无绑定的 QQ 机器人。</p>
-        <div id="bots"></div>
-      </section>
+          <div id="workspace" hidden>
+            <section aria-labelledby="bots-title">
+              <div class="section-heading"><h3 id="bots-title" tabindex="-1">机器人与发送者授权</h3><span id="bot-count" class="count"></span></div>
+              <p class="section-note">每只机器人只允许一个会话；群里按成员逐人授权。</p>
+              <div id="empty" class="card empty"><strong>暂无绑定的 QQ 机器人</strong><p>在下方选择已开通本机脚本的助手，绑定后再启用机器人。</p></div>
+              <div id="bots"></div>
+              <details class="access-help">
+                <summary>如何让发送者出现在待批准列表？</summary>
+                <p>启用机器人后，请让发送者私聊或在群里 @ 它。管理页只显示待批准标识，不保存未授权消息正文。批准后，请对方重新发一条消息。</p>
+              </details>
+            </section>
+
+            <section class="card setup" aria-labelledby="add-title">
+              <h3 id="add-title">绑定新机器人</h3>
+              <p>在 OpenBot 里启用 Local scripts（本机脚本），并允许目标助手接收本机脚本消息。每只机器人绑定一个助手，初始为停用。</p>
+              <p>QQ 消息使用独立会话。助手仍使用原有工具权限，建议选专用助手。</p>
+              <p id="agent-state" role="status"></p>
+              <form id="bind" autocomplete="off">
+                <fieldset id="bind-fields" disabled>
+                  <label>AppID<input id="app-id" name="appId" inputmode="numeric" pattern="[0-9]{1,32}" maxlength="32" required></label>
+                  <label>已有 Agent<select id="agents" name="agentId" required></select></label>
+                  <label id="vault-choice" class="check field-wide" hidden><input id="vault" type="checkbox">引用已配置的专用密钥目录</label>
+                  <label id="secret-field">AppSecret<input id="secret" name="appSecret" type="password" autocomplete="new-password" spellcheck="false" maxlength="256" required></label>
+                  <button class="primary" type="submit">绑定</button>
+                </fieldset>
+              </form>
+            </section>
+          </div>
+        </div>
+
+        <div id="panel-telegram" role="tabpanel" aria-labelledby="tab-telegram" tabindex="0" hidden>
+          <header class="panel-header"><div><p class="scope">在 OpenBot 中管理</p><h2>Telegram</h2><p class="intro">关联群组或私聊，查看聊天状态和调度助手。</p></div></header>
+          <section class="card guide">
+            <h3>设置路径</h3>
+            <p class="route">OpenBot → 市场（Marketplace）→ 应用（Apps）→ Telegram</p>
+            <a class="open-app" href="openbot://plugins/telegram" rel="noreferrer">在 OpenBot 打开 Telegram</a>
+            <ol>
+              <li>登录 OpenBot，并在「服务器设置」中为这台电脑命名。</li>
+              <li>选择「连接 Telegram」或「关联聊天」，再选「加入群组」或「开启私聊」。在 Telegram 中选群组，或在私聊里点「开始」。</li>
+              <li>首次关联后，在 OpenBot 选择模型并「添加助手」。之后在「聊天」中管理、暂停或断开连接。</li>
+            </ol>
+            <p class="guide-note">关联用的一次性链接由 OpenBot 生成；请从客户端发起。</p>
+          </section>
+        </div>
+
+        <div id="panel-discord" role="tabpanel" aria-labelledby="tab-discord" tabindex="0" hidden>
+          <header class="panel-header"><div><p class="scope">在 OpenBot 中管理</p><h2>Discord</h2><p class="intro">添加服务器，查看连接状态并管理角色权限。</p></div></header>
+          <section class="card guide">
+            <h3>设置路径</h3>
+            <p class="route">OpenBot → 市场（Marketplace）→ 应用（Apps）→ Discord</p>
+            <a class="open-app" href="openbot://plugins/discord" rel="noreferrer">在 OpenBot 打开 Discord</a>
+            <ol>
+              <li>登录 OpenBot，并在「服务器设置」中为这台电脑命名。</li>
+              <li>选「连接 Discord」→「在 Discord 中连接」，选择有「管理服务器」权限的服务器并授权。</li>
+              <li>回到 OpenBot，首次连接时选择模型并「添加助手」。之后可添加其他 Discord 服务器，在「谁可以使用 OpenBot」中设置角色。</li>
+            </ol>
+            <p class="guide-note">授权从客户端发起；浏览器完成授权后会回到 OpenBot。</p>
+          </section>
+        </div>
+
+        <div id="panel-slack" role="tabpanel" aria-labelledby="tab-slack" tabindex="0" hidden>
+          <header class="panel-header"><div><p class="scope">在 OpenBot 中管理</p><h2>Slack</h2><p class="intro">连接工作区，查看工作区状态和调度助手。</p></div></header>
+          <section class="card guide">
+            <h3>设置路径</h3>
+            <p class="route">OpenBot → 市场（Marketplace）→ 应用（Apps）→ Slack</p>
+            <a class="open-app" href="openbot://plugins/slack" rel="noreferrer">在 OpenBot 打开 Slack</a>
+            <ol>
+              <li>登录 OpenBot，并在「服务器设置」中为这台电脑命名。</li>
+              <li>选「连接 Slack」→「在 Slack 中连接」，在浏览器右上角选择工作区并点「允许」。</li>
+              <li>回到 OpenBot，首次连接时选择模型并「添加助手」。之后在工作区列表中添加、暂停或断开连接。</li>
+            </ol>
+            <p class="guide-note">请在运行助手的电脑上发起连接；浏览器完成授权后会回到 OpenBot。</p>
+          </section>
+        </div>
+
+        <div id="panel-whatsapp" role="tabpanel" aria-labelledby="tab-whatsapp" tabindex="0" hidden>
+          <header class="panel-header"><div><p class="scope">在 OpenBot 中管理</p><h2>WhatsApp</h2><p class="intro">关联号码，查看设备状态并管理联系人权限。</p></div></header>
+          <section class="card guide">
+            <h3>设置路径</h3>
+            <p class="route">OpenBot → 市场（Marketplace）→ 应用（Apps）→ WhatsApp</p>
+            <a class="open-app" href="openbot://plugins/whatsapp" rel="noreferrer">在 OpenBot 打开 WhatsApp</a>
+            <ol>
+              <li>选「关联 WhatsApp」或「关联号码」，再选个人号码或 OpenBot 专用号码。</li>
+              <li>在手机 WhatsApp 打开「已关联的设备」→「关联新设备」。扫描 OpenBot 显示的二维码，或在 OpenBot 获取「配对码」，再在手机选「改用电话号码关联」并输入。</li>
+              <li>首次关联后，回到 OpenBot 选择模型并「添加助手」。在「谁可以给该号码发消息」中管理联系人和群组。</li>
+            </ol>
+            <p class="guide-note">配对在 OpenBot 内完成。OpenBot 的设备关联使用非官方 WhatsApp 客户端，WhatsApp 可能限制自动化号码。</p>
+          </section>
+        </div>
+      </div>
     </div>
     <noscript>此本机管理页需要 JavaScript。</noscript>
   </main>
-  <dialog id="confirm" aria-labelledby="confirm-title">
+  <dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-text">
     <h2 id="confirm-title"></h2>
     <p id="confirm-text"></p>
     <label id="confirm-secret-field" hidden>新 AppSecret<input id="confirm-secret" type="password" autocomplete="new-password" spellcheck="false" maxlength="256"></label>

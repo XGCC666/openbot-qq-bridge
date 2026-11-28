@@ -85,8 +85,22 @@ test('loopback Host, Origin, launch tickets, sessions and authenticated reopenin
   assert.equal(await raw(origin, '/', { 'X-Forwarded-Host': new URL(origin).host }), 403);
   const page = await fetch(origin);
   assert.equal(page.headers.get('cache-control'), 'no-store');
-  assert.match(page.headers.get('content-security-policy'), /frame-ancestors 'none'/);
-  assert.doesNotMatch(await page.text(), new RegExp(launchSecret));
+  const policy = page.headers.get('content-security-policy');
+  assert.match(policy, /frame-ancestors 'none'/);
+  assert.match(policy, /connect-src 'self'/);
+  assert.equal(page.headers.get('referrer-policy'), 'no-referrer');
+  const html = await page.text();
+  assert.doesNotMatch(html, new RegExp(launchSecret));
+  assert.match(html, /<title>IM 管理中心<\/title>/);
+  assert.deepEqual(Array.from(html.matchAll(/\b(?:href|src)="([^"]+)"/g), ([, url]) => url), [
+    '/style.css', '/app.js', 'openbot://plugins/telegram', 'openbot://plugins/discord',
+    'openbot://plugins/slack', 'openbot://plugins/whatsapp',
+  ]);
+  const platforms = ['qq', 'telegram', 'discord', 'slack', 'whatsapp'];
+  assert.deepEqual(Array.from(html.matchAll(/role="tab"[^>]*aria-controls="panel-([a-z]+)"/g), ([, id]) => id), platforms);
+  assert.deepEqual(Array.from(html.matchAll(/role="tabpanel"[^>]*aria-labelledby="tab-([a-z]+)"/g), ([, id]) => id), platforms);
+  assert.match(html, /id="workspace" hidden/);
+  assert.match(html, /id="bind-fields" disabled/);
 
   const ticket = new URL(manager.issueLaunch()).hash.slice(1);
   assert.equal((await browser(origin, '/api/session', { body: { ticket }, originHeader: 'https://other.test' })).status, 403);

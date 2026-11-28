@@ -14,7 +14,7 @@ const HELP = `用法：node server.mjs [--data-dir <目录>] [--vault <专用密
 
 function optionsFromArgs(args) {
   const options = {
-    dataDir: join(process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local'), 'OpenBotQQBridge'),
+    dataDir: defaultDataDir(),
     port: 0,
     open: true,
   };
@@ -59,7 +59,7 @@ async function openBrowser(url) {
   });
 }
 
-async function reopen(recordPath, cipher) {
+export async function reopen(recordPath, cipher = windowsCipher, agent = false) {
   const encrypted = await readSmallFile(recordPath, 65536);
   const plaintext = await cipher.unprotect(encrypted, 'manager-instance');
   let record;
@@ -76,7 +76,7 @@ async function reopen(recordPath, cipher) {
   const result = await new Promise((resolve, reject) => {
     const fail = () => reject(new Error('instance_unavailable'));
     const req = request({
-      hostname: '127.0.0.1', port: record.port, path: '/api/launch', method: 'POST', agent: false,
+      hostname: '127.0.0.1', port: record.port, path: '/api/launch', method: 'POST', agent,
       signal: AbortSignal.timeout(3000),
       headers: {
         Authorization: `Bearer ${launchProof(record.secret, `reopen:${time}:${nonce}`)}`,
@@ -106,6 +106,26 @@ async function reopen(recordPath, cipher) {
   if (typeof url !== 'string' || !url.startsWith(`${origin}/#`) || !/^[A-Za-z0-9_-]{43}$/.test(url.slice(origin.length + 2)) ||
       !matchesProof(proof, launchProof(record.secret, `opened:${nonce}:${url}`))) throw new Error('instance_unavailable');
   return url;
+}
+
+export function defaultDataDir() {
+  return join(process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local'), 'OpenBotQQBridge');
+}
+
+// The OpenBot entry point only opens an existing service. It never enables a bot.
+export async function openRunningManager(dataDir, { cipher = windowsCipher, show = openBrowser } = {}) {
+  let url;
+  try {
+    url = await reopen(join(dataDir, 'manager-instance.dpapi'), cipher);
+  } catch (error) {
+    return error.code === 'ENOENT' ? 'not_running' : 'unavailable';
+  }
+  try {
+    await show(url);
+    return 'opened';
+  } catch {
+    return 'browser_failed';
+  }
 }
 
 export async function startManager(options, { createBridge, cipher = windowsCipher, show = openBrowser } = {}) {
@@ -174,7 +194,7 @@ export async function startManager(options, { createBridge, cipher = windowsCiph
         browserOpened = false;
       }
     }
-    return { origin, browserOpened, close, reused: false };
+    return { origin, browserOpened, issueLaunch: http.issueLaunch, close, reused: false };
   } catch (error) {
     await close().catch(() => undefined);
     throw error;

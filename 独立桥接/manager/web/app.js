@@ -5,6 +5,48 @@ const statuses = {
   credential_missing: '缺少 AppSecret', credential_unreadable: '密钥不可读', error: '连接异常',
   failed: '连接失败', unknown: '状态未知',
 };
+const statusTones = {
+  connected: 'online', ready: 'online', starting: 'working', connecting: 'working', reconnecting: 'working',
+  disconnected: 'warning', offline: 'warning', error: 'warning', failed: 'warning',
+  credential_missing: 'warning', credential_unreadable: 'warning',
+};
+
+const tabList = document.querySelector('.platform-tabs');
+const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
+const narrowLayout = matchMedia('(max-width: 650px)');
+
+function updateTabOrientation() {
+  tabList.setAttribute('aria-orientation', narrowLayout.matches ? 'horizontal' : 'vertical');
+}
+
+function selectTab(selected) {
+  for (const tab of tabs) {
+    const active = tab === selected;
+    tab.setAttribute('aria-selected', String(active));
+    tab.tabIndex = active ? 0 : -1;
+    element(tab.getAttribute('aria-controls')).hidden = !active;
+  }
+}
+
+updateTabOrientation();
+narrowLayout.addEventListener('change', updateTabOrientation);
+for (const [index, tab] of tabs.entries()) {
+  tab.addEventListener('click', () => selectTab(tab));
+  tab.addEventListener('keydown', (event) => {
+    const previous = narrowLayout.matches ? 'ArrowLeft' : 'ArrowUp';
+    const next = narrowLayout.matches ? 'ArrowRight' : 'ArrowDown';
+    const target = {
+      [previous]: (index + tabs.length - 1) % tabs.length,
+      [next]: (index + 1) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1,
+    }[event.key];
+    if (!Number.isInteger(target)) return;
+    event.preventDefault();
+    selectTab(tabs[target]);
+    tabs[target].focus();
+  });
+}
 
 let token;
 let bots = [];
@@ -25,6 +67,7 @@ function sessionEnded(message) {
   token = undefined;
   element('workspace').hidden = true;
   element('refresh').disabled = true;
+  element('session').classList.add('is-warning');
   if (element('confirm').open) element('confirm').close();
   text('notice', '');
   text('error', '');
@@ -90,18 +133,39 @@ function routeName({ kind, targetId, senderId }) {
 
 function authorizationList(bot, routes, mayAllow) {
   const section = create('div');
-  section.append(create('h4', mayAllow ? '等待批准' : '已授权'));
+  section.className = 'authorization';
+  const heading = create('div');
+  heading.className = 'section-heading';
+  const count = create('span', String(routes.length));
+  count.className = mayAllow && routes.length ? 'count attention' : 'count';
+  heading.append(create('h5', mayAllow ? '等待批准' : '已授权'), count);
+  section.append(heading);
   if (!routes.length) {
     section.append(create('p', mayAllow ? '没有最近待批准的请求。' : '尚未授权任何发送者。'));
     return section;
   }
   const list = create('ul');
   const label = mayAllow ? '批准' : '撤销';
-  for (const route of routes) {
+  for (const [index, route] of routes.entries()) {
     const row = create('li');
-    const name = routeName(route);
-    row.append(create('code', name), button(label, () => confirmAction(`${label}这个发送者？`, name,
-      () => act(`/api/${mayAllow ? 'allow' : 'revoke'}`, { appId: bot.appId, ...route }, `已${label}发送者。`))));
+    const identifiers = create('dl');
+    identifiers.id = `sender-${bot.appId}-${mayAllow ? 'pending' : 'allowed'}-${index}`;
+    const fields = route.kind === 'group'
+      ? [['群 OpenID', route.targetId], ['成员 OpenID', route.senderId]]
+      : [['单聊 OpenID', route.senderId]];
+    for (const [name, value] of fields) {
+      const field = create('div');
+      const identifier = create('dd');
+      identifier.append(create('code', value));
+      field.append(create('dt', name), identifier);
+      identifiers.append(field);
+    }
+    const manage = button(label, () => confirmAction(`${label}这个发送者？`, routeName(route),
+      () => act(`/api/${mayAllow ? 'allow' : 'revoke'}`, { appId: bot.appId, ...route }, `已${label}发送者。`),
+      { label }), mayAllow ? 'approve' : 'quiet');
+    manage.setAttribute('aria-describedby', identifiers.id);
+    manage.dataset.control = `${label}:${route.kind}:${route.targetId}:${route.senderId}`;
+    row.append(identifiers, manage);
     list.append(row);
   }
   section.append(list);
@@ -111,39 +175,61 @@ function authorizationList(bot, routes, mayAllow) {
 function render() {
   updateBindFields();
   element('empty').hidden = bots.length !== 0;
+  text('bot-count', `${bots.length} 只`);
   const view = JSON.stringify([bots, agents]);
   if (view === lastBotView) return;
   lastBotView = view;
+  const active = document.activeElement;
+  const focusedBot = active.closest('#bots article');
   const cards = bots.map((bot) => {
     const { appId, agentId } = bot;
     const card = create('article');
     card.className = 'card bot';
+    card.dataset.appId = appId;
     const top = create('div');
     top.className = 'bot-header';
     const title = create('div');
-    title.append(create('h3', `QQ Bot ${appId}`), create('p', `Agent：${agents.find(({ id }) => id === agentId)?.name ?? agentId}`));
+    const botName = create('h4', `QQ Bot ${appId}`);
+    botName.tabIndex = -1;
+    const agent = create('p', '绑定助手：');
+    agent.append(create('strong', agents.find(({ id }) => id === agentId)?.name ?? agentId));
+    title.append(botName, agent);
     const status = create('span', statuses[bot.status] ?? statuses.unknown);
     status.className = 'status';
+    status.dataset.tone = statusTones[bot.status] ?? 'neutral';
     top.append(title, status);
     const actions = create('div');
-    actions.className = 'actions';
+    actions.className = 'actions bot-actions';
     const toggle = bot.enabled ? '停用' : '启用';
-    actions.append(
-      button(toggle, () => act('/api/enabled', { appId, enabled: !bot.enabled }, `已${toggle}。请查看当前连接状态。`)),
-      button('更换 AppSecret', () => confirmAction('换用新的 AppSecret', '输入新密钥后，请手动启用 Bot。',
-        (appSecret) => act('/api/credentials', { appId, appSecret }, '密钥已安全保存。'), true)),
-      button('移除', () => confirmAction('移除这个绑定？', '这会移除桥接绑定、本地密钥副本和发送者授权，不删除 OpenBot 的 Agent，也不改动专用导入目录。',
-        () => act('/api/remove', { appId }, '已移除绑定。')), 'danger'),
-    );
-    actions.children[1].disabled = bot.enabled;
-    if (bot.enabled) actions.children[1].title = '请先停用 Bot';
-    card.append(top, actions, authorizationList(bot, bot.pending, true), authorizationList(bot, bot.allowed, false));
+    const toggleButton = button(toggle, () => act('/api/enabled', { appId, enabled: !bot.enabled },
+      `已${toggle}。请查看当前连接状态。`), bot.enabled ? undefined : 'primary');
+    const rotate = button('更换 AppSecret', () => confirmAction('换用新的 AppSecret', '输入新密钥后，请手动启用 Bot。',
+      (appSecret) => act('/api/credentials', { appId, appSecret }, '密钥已安全保存。'), { needsSecret: true, label: '保存密钥' }), 'quiet');
+    const remove = button('移除', () => confirmAction('移除这个绑定？', '这会移除桥接绑定、本地密钥副本和发送者授权，不删除 OpenBot 的 Agent，也不改动专用导入目录。',
+      () => act('/api/remove', { appId }, '已移除绑定。'), { danger: true, label: '移除绑定' }), 'danger remove');
+    toggleButton.dataset.control = 'toggle';
+    rotate.dataset.control = 'rotate';
+    remove.dataset.control = 'remove';
+    rotate.disabled = bot.enabled;
+    if (bot.enabled) rotate.title = '请先停用 Bot';
+    actions.append(toggleButton, rotate, remove);
+
+    const authorizations = create('div');
+    authorizations.className = 'authorization-grid';
+    authorizations.append(authorizationList(bot, bot.pending, true), authorizationList(bot, bot.allowed, false));
+    card.append(top, actions, authorizations);
     return card;
   });
   element('bots').replaceChildren(...cards);
+  if (focusedBot) {
+    const card = cards.find((item) => item.dataset.appId === focusedBot.dataset.appId);
+    const control = Array.from(card?.querySelectorAll('[data-control]:enabled') ?? [])
+      .find((item) => item.dataset.control === active.dataset.control);
+    (control ?? card?.querySelector('h4') ?? element('bots-title')).focus({ preventScroll: Boolean(control) });
+  }
 }
 
-function confirmAction(title, description, action, needsSecret = false) {
+function confirmAction(title, description, action, { needsSecret = false, danger = false, label = '确认' } = {}) {
   const dialog = element('confirm');
   if (dialog.open) return;
   text('confirm-title', title);
@@ -151,6 +237,8 @@ function confirmAction(title, description, action, needsSecret = false) {
   element('confirm-secret-field').hidden = !needsSecret;
   element('confirm-secret').value = '';
   element('confirm-ok').disabled = needsSecret;
+  element('confirm-ok').textContent = label;
+  element('confirm-ok').className = danger ? 'danger-fill' : 'primary';
   confirmation = action;
   dialog.showModal();
 }
@@ -166,6 +254,7 @@ element('confirm-ok').addEventListener('click', () => {
   action?.(secret);
 });
 element('confirm').addEventListener('close', () => {
+  if (element('confirm').open) return;
   element('confirm-secret').value = '';
   confirmation = undefined;
 });
