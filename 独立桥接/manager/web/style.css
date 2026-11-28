@@ -1,0 +1,51 @@
+:root {
+  color-scheme: light dark;
+  font: 16px/1.6 system-ui, "Microsoft YaHei", sans-serif;
+  --muted: light-dark(#48556a, #afbdd0);
+  --background: light-dark(#f3f6fa, #131922);
+  --card: light-dark(#fff, #202937);
+  --line: light-dark(#d2dbe7, #526077);
+  --accent: light-dark(#184592, #b6d0ff);
+  --accent-text: light-dark(#fff, #12213e);
+  --warning: light-dark(#9a2826, #ffb4a9);
+  background: var(--background);
+}
+
+body { margin: 0; }
+main { width: min(940px, calc(100% - 2rem)); margin: 2rem auto; }
+header, .bot-header, .actions { display: flex; align-items: center; justify-content: space-between; gap: .7rem; }
+.actions { justify-content: flex-start; flex-wrap: wrap; }
+h1, h2, h3, p { margin: 0 0 .5rem; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1.1rem; }
+p { color: var(--muted); }
+.intro { max-width: 74ch; }
+.eyebrow { color: var(--accent); font-weight: 700; }
+#error, #session:not([hidden]) { color: var(--warning); }
+#notice { color: var(--accent); }
+section { margin-block: 1.25rem; }
+.card, dialog { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1.15rem; }
+.bot { margin-block: .8rem; }
+.bot-header { align-items: flex-start; flex-wrap: wrap; }
+.status { background: var(--background); border: 1px solid var(--line); border-radius: 1rem; padding: .07rem .6rem; }
+.bot h4 { margin: 1rem 0 .35rem; }
+.bot ul { margin: 0; padding: 0; list-style: none; }
+.bot li { border-top: 1px solid var(--line); padding: .45rem 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .4rem 1rem; }
+code { overflow-wrap: anywhere; }
+fieldset { display: grid; gap: .7rem; border: 0; margin: .75rem 0 0; padding: 0; min-width: 0; }
+label { display: grid; gap: .2rem; font-weight: 600; }
+label.check { display: flex; align-items: center; }
+input, select, button { font: inherit; }
+input:not([type="checkbox"]), select, button { border: 1px solid var(--line); border-radius: .5rem; padding: .35rem .65rem; }
+input:not([type="checkbox"]), select { box-sizing: border-box; width: min(100%, 34rem); background: var(--background); }
+button { color: inherit; background: var(--card); cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:disabled { cursor: default; opacity: .55; }
+button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); justify-self: start; }
+button.danger { color: var(--warning); }
+dialog { color: inherit; width: min(30rem, calc(100% - 4rem)); }
+dialog .actions { margin-top: 1rem; }
+dialog::backdrop { background: #0007; }
+[hidden] { display: none !important; }

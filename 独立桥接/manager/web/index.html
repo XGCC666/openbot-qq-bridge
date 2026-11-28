@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>QQ 桥接管理</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <p class="eyebrow">仅本机 · 独立管理页</p>
+        <h1>QQ 桥接管理</h1>
+      </div>
+      <button id="refresh" type="button" disabled>刷新</button>
+    </header>
+    <p class="intro">使用官方 OpenBot 的 Local scripts 接入已有 Agent。QQ 消息走本机脚本交付，不能选择或同步当前打开的普通会话。请选专用 Agent；有工具权限的 Agent 仍使用原有权限。</p>
+    <p id="session" role="status">正在验证打开链接…</p>
+    <p id="notice" role="status" hidden></p>
+    <p id="error" role="alert" hidden></p>
+
+    <div id="workspace" hidden>
+      <section class="card setup" aria-labelledby="add-title">
+        <h2 id="add-title">绑定新机器人</h2>
+        <p>请在官方 OpenBot 启动后打开设置里的 Local scripts（本机脚本），并允许目标 Agent 接收本机脚本消息。每只 Bot 绑定一个 Agent，初始为停用。</p>
+        <p id="agent-state" role="status"></p>
+        <form id="bind" autocomplete="off">
+          <fieldset id="bind-fields" disabled>
+            <label>AppID<input id="app-id" name="appId" inputmode="numeric" pattern="[0-9]{1,32}" maxlength="32" required></label>
+            <label>已有 Agent<select id="agents" name="agentId" required></select></label>
+            <label id="vault-choice" class="check" hidden><input id="vault" type="checkbox">引用已配置的专用密钥目录</label>
+            <label id="secret-field">AppSecret<input id="secret" name="appSecret" type="password" autocomplete="new-password" spellcheck="false" maxlength="256" required></label>
+            <button class="primary" type="submit">绑定</button>
+          </fieldset>
+        </form>
+      </section>
+
+      <section aria-labelledby="bots-title">
+        <h2 id="bots-title">机器人与发送者授权</h2>
+        <p>先启用 Bot，再让用户私聊或在群里 @ 它。管理页只显示最近发现的标识，不保存未授权消息正文；批准后请发送一条新消息。每只 Bot 只允许一个会话；群里按发送者分别授权。</p>
+        <p id="empty">暂无绑定的 QQ 机器人。</p>
+        <div id="bots"></div>
+      </section>
+    </div>
+    <noscript>此本机管理页需要 JavaScript。</noscript>
+  </main>
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-text"></p>
+    <label id="confirm-secret-field" hidden>新 AppSecret<input id="confirm-secret" type="password" autocomplete="new-password" spellcheck="false" maxlength="256"></label>
+    <div class="actions">
+      <button id="confirm-cancel" type="button" autofocus>取消</button>
+      <button id="confirm-ok" class="primary" type="button">确认</button>
+    </div>
+  </dialog>
+</body>
+</html>

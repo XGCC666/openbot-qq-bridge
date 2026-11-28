@@ -1,0 +1,19 @@
+{
+  "name": "openbot-qq-transport",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./index.mjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test qq-transport.test.mjs"
+  },
+  "dependencies": {
+    "@tencent-connect/qqbot-nodejs": "1.0.4"
+  },
+  "devDependencies": {
+    "ws": "8.21.0"
+  }
+}
